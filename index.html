@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131c">
+<title>Blox Fruits Routine Tracker</title>
+<style>
+:root{
+  --bg:#0c0f17;--panel:#151a27;--panel2:#1c2333;--line:#2b3448;
+  --text:#f3f5fb;--muted:#a4aec2;--accent:#8b7cff;--accent2:#53d6b2;
+  --gold:#f5c86a;--danger:#ff8b8b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top right,#242044 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{width:min(920px,100%);margin:0 auto;padding:26px 16px 60px}
+header{padding:18px 4px 22px}
+.eyebrow{color:var(--accent2);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.04;margin:8px 0 10px;letter-spacing:-.045em}
+.sub{color:var(--muted);margin:0;max-width:620px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 22px}
+.stat,.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px}
+.stat{padding:14px}
+.stat small{display:block;color:var(--muted);font-size:.75rem}
+.stat strong{font-size:1.28rem;display:block;margin-top:3px}
+.progress-shell{height:9px;background:#30384b;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .2s}
+.card{padding:18px;margin:14px 0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h2{font-size:1.15rem;margin:0;letter-spacing:-.02em}
+.tag{font-size:.7rem;font-weight:800;color:var(--accent2);background:#17372f;padding:5px 9px;border-radius:99px;white-space:nowrap}
+.note{font-size:.85rem;color:var(--muted);margin:0 0 13px}
+.item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-top:1px solid rgba(164,174,194,.13)}
+.item:first-of-type{border-top:0}
+input[type=checkbox]{appearance:none;width:21px;height:21px;flex:0 0 21px;border:1.5px solid #68738b;border-radius:7px;margin:1px 0 0;background:#101521;cursor:pointer;position:relative}
+input[type=checkbox]:checked{background:var(--accent2);border-color:var(--accent2)}
+input[type=checkbox]:checked:after{content:"✓";position:absolute;inset:-1px 0 0;text-align:center;color:#071610;font-weight:900;font-size:15px}
+.item label{cursor:pointer;flex:1}
+.item strong{display:block;font-size:.96rem}
+.item span{display:block;color:var(--muted);font-size:.81rem;margin-top:2px}
+.item.done strong{text-decoration:line-through;color:#8c97aa}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.78rem}
+footer{color:var(--muted);font-size:.78rem;text-align:center;padding:22px 8px}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.actions{display:flex;justify-content:flex-end;margin-top:12px}
+
+.balance-editor{background:#101521;border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0 15px}
+.balance-editor label{display:block;font-weight:750;font-size:.88rem;margin-bottom:8px}
+.balance-input-row{display:flex;gap:8px}
+.balance-input-row input{min-width:0;flex:1;background:#0b0f18;color:var(--text);border:1px solid #414c64;border-radius:10px;padding:11px 12px;font:inherit;font-weight:700}
+.balance-input-row input:focus{outline:2px solid var(--accent);border-color:transparent}
+.beli-progress{margin-top:13px}
+.balance-caption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.78rem;color:var(--muted)}
+.balance-caption strong{color:var(--text)}
+
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.card{padding:15px}.wrap{padding:20px 13px 45px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="eyebrow">Personal progression dashboard</div>
+  <h1>Blox Fruits<br>Routine Tracker</h1>
+  <p class="sub">A checklist for your Beli goals, fighting-style upgrades, leveling, and account progression. Your checkmarks save automatically on this device.</p>
+</header>
+
+<section class="stats" aria-label="Account overview">
+  <div class="stat"><small>Current level</small><strong>1,566</strong></div>
+  <div class="stat"><small>Current Beli</small><strong id="beliStat">190,000</strong></div>
+  <div class="stat"><small>Overall checklist</small><strong id="overall">0%</strong><div class="progress-shell"><div class="progress-fill" id="overallBar"></div></div></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>01 / BELI MILESTONES</h2><span class="tag">Main savings goal: 3M</span></div>
+  <p class="note">Enter your exact current Beli. Your savings progress and reached milestones update automatically.</p>
+  <div class="balance-editor">
+    <label for="currentBeli">Your current Beli</label>
+    <div class="balance-input-row">
+      <input id="currentBeli" type="number" inputmode="numeric" min="0" step="1" value="190000" placeholder="Enter Beli amount">
+      <button id="saveBeli" type="button">Update</button>
+    </div>
+    <div class="progress-shell beli-progress"><div class="progress-fill" id="beliBar"></div></div>
+    <div class="balance-caption"><strong id="beliProgressText">190,000 / 3,000,000 Beli</strong><span id="beliRemaining">2,810,000 Beli to go</span></div>
+  </div>
+  <div class="item"><input id="beli-500" type="checkbox"><label for="beli-500"><strong>500,000 Beli</strong><span id="milestone-500-status">First savings checkpoint.</span></label></div>
+  <div class="item"><input id="beli-1m" type="checkbox"><label for="beli-1m"><strong>1,000,000 Beli</strong><span id="milestone-1m-status">Second savings checkpoint.</span></label></div>
+  <div class="item"><input id="beli-2m" type="checkbox"><label for="beli-2m"><strong>2,000,000 Beli</strong><span id="milestone-2m-status">Third savings checkpoint.</span></label></div>
+  <div class="item"><input id="beli-3m" type="checkbox"><label for="beli-3m"><strong>3,000,000 Beli</strong><span id="milestone-3m-status">Purchase Superhuman (assuming all other requirements are met).</span></label></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>02 / FIGHTING STYLES</h2><span class="tag">Long-term upgrades</span></div>
+  <p class="note">Track the styles you want to unlock. Some later styles have additional mastery, currency, and item requirements.</p>
+  <div class="item"><input id="style-superhuman" type="checkbox"><label for="style-superhuman"><strong>Superhuman</strong><span>Next purchase goal · 3M Beli.</span></label></div>
+  <div class="item"><input id="style-sharkman" type="checkbox"><label for="style-sharkman"><strong>Sharkman Karate</strong><span>Future style goal · requires its own unlock requirements.</span></label></div>
+  <div class="item"><input id="style-godhuman" type="checkbox"><label for="style-godhuman"><strong>Godhuman</strong><span>Major late-game fighting-style goal.</span></label></div>
+  <div class="item"><input id="style-sanguine" type="checkbox"><label for="style-sanguine"><strong>Sanguine Arts</strong><span>Late-game fighting-style goal with special material requirements.</span></label></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>03 / CURRENT BUILD</h2><span class="tag">Your setup</span></div>
+  <div class="item"><input id="build-buddha" type="checkbox" checked><label for="build-buddha"><strong>Awakened Buddha</strong><span>Shift awakened · keep for NPC grinding.</span></label></div>
+  <div class="item"><input id="build-ghoul" type="checkbox" checked><label for="build-ghoul"><strong>Ghoul V3</strong><span>Heightened Senses unlocked.</span></label></div>
+  <div class="item"><input id="build-mask" type="checkbox" checked><label for="build-mask"><strong>Ghoul Mask</strong><span>Currently owned.</span></label></div>
+  <div class="item"><input id="build-water" type="checkbox" checked><label for="build-water"><strong>Water Kung Fu · 356 mastery</strong><span>Current fighting style.</span></label></div>
+  <div class="item"><input id="build-melee" type="checkbox" checked><label for="build-melee"><strong>Max Melee</strong><span>Already completed.</span></label></div>
+  <div class="item"><input id="build-defense" type="checkbox"><label for="build-defense"><strong>Max Defense</strong><span>Current Defense stat: 1,600 · finish when you have enough stat points.</span></label></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>04 / LEVELING ROUTINE</h2><span class="tag">Third Sea</span></div>
+  <p class="note">Keep quests active while grinding. Prioritize the quest that matches your current level and available island progression.</p>
+  <div class="item"><input id="level-1575" type="checkbox"><label for="level-1575"><strong>Reach level 1,575</strong><span>Next immediate level milestone.</span></label></div>
+  <div class="item"><input id="level-1700" type="checkbox"><label for="level-1700"><strong>Reach level 1,700</strong><span>Continue through the next quest areas.</span></label></div>
+  <div class="item"><input id="level-1800" type="checkbox"><label for="level-1800"><strong>Reach level 1,800</strong><span>Keep progressing through Third Sea.</span></label></div>
+  <div class="item"><input id="level-2000" type="checkbox"><label for="level-2000"><strong>Reach level 2,000</strong><span>Longer-term leveling milestone.</span></label></div>
+  <div class="item"><input id="level-cap" type="checkbox"><label for="level-cap"><strong>Reach the current level cap</strong><span>Update this goal if the game's level cap changes.</span></label></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>05 / DAILY GRIND ROUTINE</h2><span class="tag">Repeat each session</span></div>
+  <div class="item"><input id="daily-quest" type="checkbox"><label for="daily-quest"><strong>Pick up the correct NPC quest</strong><span>Do this before starting a grind.</span></label></div>
+  <div class="item"><input id="daily-transform" type="checkbox"><label for="daily-transform"><strong>Transform with Buddha</strong><span>Use the awakened Shift transformation.</span></label></div>
+  <div class="item"><input id="daily-npc" type="checkbox"><label for="daily-npc"><strong>Group NPCs and defeat them</strong><span>Use your Buddha reach and fighting style.</span></label></div>
+  <div class="item"><input id="daily-boss" type="checkbox"><label for="daily-boss"><strong>Defeat an available boss</strong><span>Only if it fits your route and is available.</span></label></div>
+  <div class="item"><input id="daily-save" type="checkbox"><label for="daily-save"><strong>Save Beli and avoid unnecessary purchases</strong><span>Keep working toward the next currency milestone.</span></label></div>
+  <div class="actions"><button id="resetDaily" type="button">Reset daily checklist</button></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>06 / RACE PROGRESSION</h2><span class="tag">Ghoul</span></div>
+  <div class="item"><input id="race-v3" type="checkbox" checked><label for="race-v3"><strong>Ghoul V3</strong><span>Already unlocked.</span></label></div>
+  <div class="item"><input id="race-v4" type="checkbox"><label for="race-v4"><strong>Unlock Ghoul V4</strong><span>Long-term race upgrade.</span></label></div>
+  <div class="item"><input id="race-trial" type="checkbox"><label for="race-trial"><strong>Complete Ghoul V4 trials and upgrades</strong><span>Continue improving your race after unlocking V4.</span></label></div>
+</section>
+
+<footer>Progress saves automatically in this browser on this device. This tracker is a personal checklist, not connected to your Roblox account.</footer>
+</main>
+<script>
+const boxes=[...document.querySelectorAll('input[type="checkbox"]')];
+const dailyIds=['daily-quest','daily-transform','daily-npc','daily-boss','daily-save'];
+const beliInput=document.getElementById('currentBeli');
+const beliMilestones=[
+  {amount:500000,id:'beli-500',status:'milestone-500-status'},
+  {amount:1000000,id:'beli-1m',status:'milestone-1m-status'},
+  {amount:2000000,id:'beli-2m',status:'milestone-2m-status'},
+  {amount:3000000,id:'beli-3m',status:'milestone-3m-status'}
+];
+function formatBeli(n){return Math.floor(n).toLocaleString('en-US');}
+function refreshBeli(){
+  let amount=Math.max(0,Math.floor(Number(beliInput.value)||0));
+  document.getElementById('beliStat').textContent=formatBeli(amount);
+  const pct=Math.min(100,amount/3000000*100);
+  document.getElementById('beliBar').style.width=pct+'%';
+  document.getElementById('beliProgressText').textContent=formatBeli(amount)+' / 3,000,000 Beli';
+  document.getElementById('beliRemaining').textContent=amount>=3000000?'3M goal reached!':formatBeli(3000000-amount)+' Beli to go';
+  beliMilestones.forEach(m=>{
+    const reached=amount>=m.amount;
+    const box=document.getElementById(m.id);
+    box.checked=reached;
+    box.disabled=reached;
+    localStorage.setItem('blox-routine:'+m.id,String(reached));
+    document.getElementById(m.status).textContent=reached
+      ?'Reached — your current balance meets this milestone.'
+      :'Still working toward this milestone · '+formatBeli(m.amount-amount)+' Beli to go.';
+  });
+  update();
+}
+function saveBeli(){
+  let amount=Math.max(0,Math.floor(Number(beliInput.value)||0));
+  beliInput.value=String(amount);
+  localStorage.setItem('blox-routine:currentBeli',String(amount));
+  refreshBeli();
+}
+const savedBeli=localStorage.getItem('blox-routine:currentBeli');
+if(savedBeli!==null)beliInput.value=savedBeli;
+document.getElementById('saveBeli').addEventListener('click',saveBeli);
+beliInput.addEventListener('keydown',e=>{if(e.key==='Enter')saveBeli();});
+beliInput.addEventListener('change',saveBeli);
+function update(){
+  const done=boxes.filter(b=>b.checked).length;
+  const pct=Math.round(done/boxes.length*100);
+  document.getElementById('overall').textContent=pct+'%';
+  document.getElementById('overallBar').style.width=pct+'%';
+  boxes.forEach(b=>b.closest('.item').classList.toggle('done',b.checked));
+}
+boxes.forEach(b=>{
+  const saved=localStorage.getItem('blox-routine:'+b.id);
+  if(saved!==null)b.checked=saved==='true';
+  b.addEventListener('change',()=>{
+    localStorage.setItem('blox-routine:'+b.id,String(b.checked));
+    update();
+  });
+});
+document.getElementById('resetDaily').addEventListener('click',()=>{
+  dailyIds.forEach(id=>{
+    const b=document.getElementById(id);
+    b.checked=false;
+    localStorage.setItem('blox-routine:'+id,'false');
+  });
+  update();
+});
+refreshBeli();
+</script>
+</body>
+</html>
